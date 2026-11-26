@@ -91,9 +91,9 @@ title="Limpar filtros e exibir todas"
 <input
 id="busca-filtro"
 type="text"
-placeholder="Buscar filtro…"
+placeholder="Buscar filtro ou nº…"
 autocomplete="off"
-aria-label="Buscar filtro"
+aria-label="Buscar filtro ou número da miniatura"
 />
 
 <button
@@ -300,6 +300,8 @@ m.data.cenarios||[]
 )}
 
 data-pop={m.data.culturaPop ? "true" : "false"}
+
+data-numero={(m.id.match(/^\d+/)||[""])[0].replace(/^0+(?=\d)/,"")}
 >
 
 <MiniCard mini={m}/>
@@ -334,6 +336,11 @@ let racasAtivas=[];
 let sexosAtivos=[];
 let cenariosAtivos=[];
 let popAtivo=false;
+
+/* Busca por número (ex.: 114): mostra só essa miniatura na listagem,
+sem mexer nos filtros marcados. Apagou o número, volta tudo como estava. */
+let numeroBuscado=null;
+let paginaAntesDoNumero=1;
 
 /* Estatísticas: só envia se o visitante aceitou os cookies (ver Layout). */
 let origemFiltro="barra";
@@ -532,6 +539,12 @@ alternarSidebarMobile();
 function atualizar(){
 
 const filtrados=minis.filter(el=>{
+
+if(numeroBuscado!==null){
+
+return el.dataset.numero===numeroBuscado;
+
+}
 
 const classes=
 JSON.parse(
@@ -1265,6 +1278,49 @@ titulo.classList.toggle(
 
 }
 
+const textoSemResultado=
+avisoSemResultado.textContent;
+
+/* "114", "#114", "nº 114" ou "00114" → número da miniatura. */
+function numeroDaBusca(termo){
+
+const achou=
+termo.match(
+/^(?:#|n[º°o.]?\s*)?0*(\d{1,6})$/
+);
+
+return achou?achou[1]:null;
+
+}
+
+/* Liga/desliga a busca por número e atualiza a listagem. */
+function definirNumero(numero){
+
+if(numero===numeroBuscado){
+
+return;
+
+}
+
+if(numeroBuscado===null){
+
+paginaAntesDoNumero=paginaAtual;
+
+}
+
+numeroBuscado=numero;
+
+paginaAtual=
+numero===null
+?
+paginaAntesDoNumero
+:
+1;
+
+atualizar();
+
+}
+
 function filtrarOpcoes(){
 
 const termo=
@@ -1274,6 +1330,61 @@ campoBusca.value
 
 botaoLimparBusca.hidden=
 !campoBusca.value;
+
+const numero=
+numeroDaBusca(termo);
+
+definirNumero(numero);
+
+avisoSemResultado.textContent=
+textoSemResultado;
+
+if(numero!==null){
+
+/* Número: as opções de filtro ficam como estavam. */
+gruposFiltro.forEach(dropdown=>{
+
+dropdown.style.display="";
+
+dropdown
+.querySelectorAll(
+".grupo .btn"
+)
+.forEach(btn=>{
+
+btn.style.display="";
+
+});
+
+if(estadoAntesDaBusca){
+
+abrirGrupo(
+dropdown,
+estadoAntesDaBusca.get(dropdown)
+);
+
+}
+
+});
+
+estadoAntesDaBusca=null;
+
+const achadas=
+minis.filter(
+el=>el.dataset.numero===numero
+).length;
+
+avisoSemResultado.textContent=
+"Nenhuma miniatura com o nº "+numero+".";
+
+avisoSemResultado.hidden=
+achadas>0;
+
+agendarBusca(termo,achadas);
+
+return;
+
+}
 
 if(!termo){
 
@@ -1415,6 +1526,21 @@ filtrarOpcoes();
 
 }
 
+if(evento.key==="Enter"&&numeroBuscado!==null){
+
+/* No celular, Enter fecha a barra de filtros para mostrar a miniatura. */
+if(sidebar.classList.contains("sidebar-aberta")){
+
+alternarSidebarMobile();
+
+}
+
+campoBusca.blur();
+
+return;
+
+}
+
 if(evento.key==="Enter"){
 
 /* Se só sobrou uma opção, Enter liga/desliga esse filtro. */
@@ -1457,6 +1583,9 @@ document
 .addEventListener(
 "click",
 ()=>{
+
+/* "Limpar" sempre volta para a primeira página. */
+paginaAntesDoNumero=1;
 
 campoBusca.value="";
 filtrarOpcoes();
