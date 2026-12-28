@@ -1,14 +1,32 @@
 ---
+import { GUARDADO } from '../lib/guardado.js';
+
 const { titulo = 'Klipel Studio', descricao = 'Miniaturas artesanais para aventureiros de RPG.' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const url = (p) => `${base}${p}`.replace(/\/{2,}/g, '/');
 const path = Astro.url.pathname;
+
+/* Site guardado (chave em src/lib/guardado.js): quem chega numa página antiga vai para o aviso.
+A de privacidade fica sempre aberta: o aplicativo de cadastro usa o link dela. */
+const aberta = !GUARDADO || path.includes('/privacidade');
 ---
 
 <!doctype html>
 <html lang="pt-BR" data-bs-theme="dark">
 <head>
 <meta charset="utf-8"/>
+{!aberta && (
+<script is:inline define:vars={{ inicio: url('/') }}>
+(function(){
+var liberado=/\/antigo\/?$/.test(location.pathname);
+try{
+if(liberado){ sessionStorage.setItem("kl-antigo","1"); }
+else{ liberado=sessionStorage.getItem("kl-antigo")==="1"; }
+}catch(e){}
+if(!liberado){ location.replace(inicio); }
+})();
+</script>
+)}
 
 <!-- Tema (lua = escuro, padrão; sol = claro). Roda antes de pintar a página. -->
 <script is:inline>
@@ -71,7 +89,7 @@ object-fit:cover;
 
 <a
 class="navbar-brand fw-bold text-gold"
-href={url('/')}
+href={url(aberta ? '/' : '/antigo/')}
 >
 Klipel Studio
 </a>

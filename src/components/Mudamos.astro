@@ -1,0 +1,120 @@
+---
+/* Aviso de mudança de endereço: a página inicial do site antigo.
+   O site antigo continua guardado; a página inicial dele está em /Portfolio/antigo/ */
+const NOVO = 'https://klipelstudio.com.br';
+const base = import.meta.env.BASE_URL;
+const url = (p) => `${base}${p}`.replace(/\/{2,}/g, '/');
+---
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="theme-color" content="#0f0c0a"/>
+<title>Mudamos de endereço — Klipel Studio</title>
+<meta name="description" content="O Klipel Studio agora está em klipelstudio.com.br"/>
+<link rel="icon" href={url('/favicon.ico')} sizes="48x48"/>
+<link rel="icon" type="image/png" sizes="32x32" href={url('/favicon-32.png')}/>
+<link rel="icon" type="image/png" sizes="192x192" href={url('/favicon-192.png')}/>
+<link rel="apple-touch-icon" href={url('/apple-touch-icon.png')}/>
+</head>
+
+<body>
+<main>
+<p class="marca">Klipel Studio</p>
+<h1>Mudamos de endereço!</h1>
+<p class="texto">Agora temos uma loja. Suas miniaturas para RPG e jogos de tabuleiro estão no site novo:</p>
+<span class="placa-sombra">
+<a class="placa" href={NOVO}>Ir para o site novo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+</span>
+<a class="endereco" href={NOVO}>klipelstudio.com.br</a>
+</main>
+</body>
+</html>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+min-height:100vh;
+min-height:100svh;
+display:grid;
+place-items:center;
+padding:48px 20px;
+background:radial-gradient(90% 60% at 50% 0,#3a1a10,transparent),#0f0c0a;
+border-top:6px solid #ffc107;
+color:#f1ece4;
+font-family:system-ui,sans-serif;
+text-align:center;
+}
+
+main{max-width:640px}
+
+.marca{
+margin:0 0 28px;
+color:#c9a45c;
+font-weight:700;
+font-size:1.35rem;
+}
+
+h1{
+margin:0;
+font-size:clamp(2.3rem,9vw,4rem);
+line-height:1.05;
+font-weight:900;
+letter-spacing:-.02em;
+text-wrap:balance;
+}
+
+.texto{
+margin:20px auto 34px;
+max-width:30em;
+font-size:1.15rem;
+line-height:1.55;
+color:rgba(241,236,228,.78);
+text-wrap:balance;
+}
+
+.placa-sombra{
+display:inline-flex;
+filter:drop-shadow(4px 4px 0 #b8860b);
+transition:transform .12s ease;
+}
+
+.placa-sombra:hover{transform:translateY(-2px)}
+
+.placa{
+--h:60px;
+--p:calc(var(--h) * .4);
+display:inline-flex;
+align-items:center;
+gap:.5em;
+height:var(--h);
+padding:0 calc(var(--p) + 18px);
+background:#ffc107;
+color:#111;
+font-weight:900;
+font-size:1.1rem;
+white-space:nowrap;
+text-decoration:none;
+clip-path:polygon(var(--p) 0,calc(100% - var(--p)) 0,100% 50%,calc(100% - var(--p)) 100%,var(--p) 100%,0 50%);
+}
+
+.placa:focus-visible{background:#fff}
+
+.placa svg{width:1.1em;height:1.1em;flex:none}
+
+.endereco{
+display:block;
+width:fit-content;
+margin:26px auto 0;
+padding:6px;
+color:#ffc107;
+font-size:1.15rem;
+font-weight:600;
+text-underline-offset:5px;
+}
+</style>
